@@ -694,7 +694,7 @@ function balReset(){Object.assign(bal,{q:null,phase:"idle",endAt:0,myPick:"",pla
 const NET={rtt:0,n:0};
 function pollLoop(fn,base){let on=true,t=null;const run=async()=>{if(!on)return;try{await fn()}catch(e){}if(!on)return;t=setTimeout(run,Math.max(base(),Math.min(6000,Math.round(NET.rtt))))};t=setTimeout(run,base());return{stop(){on=false;clearTimeout(t)}}}
 function netBadge(){let e=document.getElementById("netBadge");if(!e){e=document.createElement("div");e.id="netBadge";e.style.cssText="position:fixed;right:6px;top:4px;z-index:50;font-size:11px;font-weight:700;padding:1px 6px;border-radius:8px;background:#fff;border:1.5px solid #000;pointer-events:none;opacity:.85";document.body.appendChild(e)}
- const s=(NET.rtt/1000).toFixed(1);e.textContent="📶 "+s+"초";e.style.background=NET.rtt>2500?"#ff6b6b":NET.rtt>1500?"#ffe14d":"#fff"}
+ const s=(NET.rtt/1000).toFixed(1);e.textContent="📶 "+s+"초 "+(FETCH_OK===true?"A":"B");e.style.background=NET.rtt>2500?"#ff6b6b":NET.rtt>1500?"#ffe14d":"#fff"}
 async function bapi(action,params){const t0=performance.now(),isS=/_state$/.test(action);let r;try{r=await api(action,params,BAL_API_URL,0)}catch(e){if(isS){NET.rtt=Math.min(8000,Math.max(NET.rtt,performance.now()-t0));netBadge()}throw e}
  {const dt=performance.now()-t0;NET.rtt=NET.n++?NET.rtt*0.7+dt*0.3:dt;netBadge()}
  if(!r||!r.success)throw new Error((r&&r.error)||"서버 응답이 올바르지 않습니다. 서버 코드가 적용되었는지 확인해 주세요.");if(r.teamNames!==undefined){TN=r.teamNames||{};if(r.teamNameMax)TN_MAX=r.teamNameMax}else if(r.teamCount!==undefined)TN={};return r}
