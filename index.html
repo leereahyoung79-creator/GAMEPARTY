@@ -682,7 +682,10 @@ function balReset(){Object.assign(bal,{q:null,phase:"idle",endAt:0,myPick:"",pla
 async function bapi(action,params){const r=await api(action,params,BAL_API_URL);if(!r||!r.success)throw new Error((r&&r.error)||"서버 응답이 올바르지 않습니다. 서버 코드가 적용되었는지 확인해 주세요.");if(r.teamNames!==undefined){TN=r.teamNames||{};if(r.teamNameMax)TN_MAX=r.teamNameMax}else if(r.teamCount!==undefined)TN={};return r}
 function balSaveRoom(){try{localStorage.setItem("GP_BAL_ROOM",JSON.stringify({num:bal.num,role:bal.role}))}catch(e){}}
 function balSaveAsked(){try{localStorage.setItem("GP_BAL_ASKED_"+bal.num,JSON.stringify(bal.asked))}catch(e){}}
-function balStartPoll(){balStopPoll();balTimer=setInterval(balTick,bal.role==="host"?1500:2500)}
+let balMs=0;
+function balStartPoll(){balStopPoll();balMs=bal.role==="host"?1500:(bal.phase==="ready"?1200:1500);balTimer=setInterval(balTick,balMs)}
+/* 참가자는 사회자가 시작하기를 기다리는 동안(문제가 나온 뒤)만 더 자주 확인해요 */
+function balRate(ms){if(!balTimer||balMs===ms)return;balMs=ms;clearInterval(balTimer);balTimer=setInterval(balTick,ms)}
 function balStopPoll(){if(balTimer){clearInterval(balTimer);balTimer=null}}
 function balClosed(t,silent){balStopPoll();bal.num="";bal.seq++;try{localStorage.removeItem("GP_BAL_ROOM")}catch(e){}if(serBack())return;show("balMenu");if(!silent)alert(t||"방이 종료되었습니다.")}
 async function balTick(){if(bal.busy||bal.pending||!bal.num)return;bal.busy=true;const sq=bal.seq,num=bal.num;try{const s=await bapi("bal_state",{roomNumber:num,userId});if(sq===bal.seq&&num===bal.num)balApply(s)}catch(e){if(sq===bal.seq&&/종료|만료|존재하지|참가자가 아닙/.test(e.message))balClosed(e.message)}finally{bal.busy=false}}
@@ -690,7 +693,7 @@ function balEnter(role,s){if(typeof xOthers==="function")xOthers("bal");balReset
 function balApply(s){const nr=s.q?(s.q.round||0):0,or=bal.q?(bal.q.round||0):0;
  if(nr!==or){bal.showDesc=false;bal.mOpen=true;bal.special=""}
  if(s.phase==="closed"&&bal.phase!=="closed")bal.mOpen=true;
- bal.role=s.role;bal.q=s.q||null;bal.phase=s.phase||"idle";bal.endAt=s.phase==="open"?Date.now()+(s.remainingMs||0):0;bal.fired=false;
+ bal.role=s.role;bal.q=s.q||null;bal.phase=s.phase||"idle";if(bal.role==="player")balRate(bal.phase==="ready"?1200:1500);bal.endAt=s.phase==="open"?Date.now()+(s.remainingMs||0):0;bal.fired=false;
  bal.myScore=s.myScore;bal.myTeam=s.myTeam;bal.teamCount=s.teamCount;bal.firstSec=s.firstSec||60;bal.addSec=s.addSec||30;
  bal.myPick=s.myPick||"";bal.players=s.players||[];bal.a=s.a||[];bal.b=s.b||[];bal.none=s.none||[];bal.presenters=s.presenters||[];
  if(s.role==="host"&&s.q&&s.phase==="closed"&&bal.asked[s.q.id]!==2){bal.asked[s.q.id]=2;balSaveAsked()}
@@ -838,7 +841,7 @@ function xChips(cats,cur,fn){return `<div class="bchips">${cats.map((c,i)=>`<div
 function mkRoom(k,cfg){
  const K=k.toUpperCase(),R={k,num:"",role:"",s:null,seq:0,busy:false,pending:false,timer:null,endAt:0,fired:false,x:{}};
  R.stopPoll=()=>{if(R.timer){clearInterval(R.timer);R.timer=null}};
- R.startPoll=()=>{R.stopPoll();R.timer=setInterval(R.tick,R.role==="host"?1500:2500)};
+ R.startPoll=()=>{R.stopPoll();R.rate=1500;R.timer=setInterval(R.tick,1500)};
  R.saveRoom=()=>{try{localStorage.setItem("GP_"+K+"_ROOM",JSON.stringify({num:R.num,role:R.role}))}catch(e){}};
  R.saveAsked=()=>{try{localStorage.setItem("GP_"+K+"_ASKED_"+R.num,JSON.stringify(R.x.asked))}catch(e){}};
  R.closed=(t,silent)=>{R.stopPoll();R.num="";R.s=null;R.seq++;try{localStorage.removeItem("GP_"+K+"_ROOM")}catch(e){}if(serBack())return;show(k+"Menu");if(!silent)alert(t||"방이 종료되었습니다.")};
@@ -1271,7 +1274,7 @@ async function roPickQ(i){const R=RO;if(R.pending)return;const s=R.s,v=RC_DATA[i
  R.x.special="";await R.act("setq",{qid:i,ref:v.r,title:v.t,words:ROW(v).join("\n")},"roHostMsg");if(!R.x.asked[i])R.x.asked[i]=1;R.saveAsked();roListRender(R);hTab("roHost",0);hToast(v.r)}
 function roPlayRender(R){
  const s=R.s,q=s.q,ph=s.phase;let h=scLine(s),m="";
- if(ph==="open")bbRate(R,1500);else if(R.rate===1500)bbRate(R,2500);
+ if(ph==="open")bbRate(R,1500);
  if(!q)h+='<div class="my-role" style="font-size:24px">⏳ 사회자가 구절을<br>고르고 있어요</div><div class="small">잠시만 기다려 주세요.</div>';
  else{h+=`<div class="small" style="margin-bottom:4px;text-align:center">${q.round}번째 구절</div><div class="ihtopic" style="margin:4px 0 2px">${escapeHtml(q.ref)}</div><div class="small" style="text-align:center">${escapeHtml(q.title)}</div>`;
   if(s.team>0)h+=`<div class="info-row" style="margin:8px 0;display:block;text-align:center"><b>${roTm(s.team)}</b><div class="small" style="margin:2px 0 0">${s.teamNames.map(escapeHtml).join(", ")}</div></div>`;
@@ -1312,7 +1315,7 @@ function bbReport(){if(BBA.ready&&BB.num&&BB.role==="player"&&BB.s&&!BB.s.snd&&!
 function bbMentBox(R){const sp=R.x.special;if(!sp)return "";const L={start:"시작 멘트",run:"진행 멘트",boom:"터진 뒤 멘트",end:"마무리 멘트"};
  return `<div class="bms"><button class="bmh" onclick="BB.toggleMent()" aria-expanded="${R.x.mOpen}"><span>💬 사회자 멘트</span><span>${R.x.mOpen?"접기 ▲":"펼치기 ▼"}</span></button>${R.x.mOpen?`<div class="bmb"><p class="blb">${L[sp]}</p>${escapeHtml(BB_MENT[sp])}</div>`:""}</div>`}
 function bbHostRender(R){
- const s=R.s,ph=s.phase;bbRate(R,ph==="run"?1500:2500);
+ const s=R.s,ph=s.phase;bbRate(R,1500);
  if(R.x.bph!==ph+s.round){if(R.x.bph!==undefined)R.x.special=ph==="run"?"run":ph==="boom"?"boom":R.x.special;R.x.bph=ph+s.round}
  setHtml("bbRoomInfo",xRoomInfo(s.num,s.players));
  let h=bbMentBox(R);
@@ -1332,7 +1335,7 @@ function bbBoomFx(){
 function bbFxClose(){const f=document.getElementById("bombFx");if(f)f.classList.add("hidden");try{if(BBA.au)BBA.au.forEach(a=>{a.pause();a.currentTime=0})}catch(e){}try{navigator.vibrate&&navigator.vibrate(0)}catch(e){}}
 function bbPass(){const R=BB;if(R.pending||!R.s||R.s.phase!=="run")return;try{navigator.vibrate&&navigator.vibrate(25)}catch(e){}R.act("pass",{},"bbPlayMsg")}
 function bbPlayRender(R){
- const s=R.s,ph=s.phase;bbRate(R,ph==="run"?1200:2500);
+ const s=R.s,ph=s.phase;bbRate(R,ph==="run"?1200:1500);
  bbReport();
  if(ph!=="boom"){const f=document.getElementById("bombFx");if(f&&!f.classList.contains("hidden"))bbFxClose()}
  let h="";
@@ -1351,6 +1354,7 @@ function hubGuide(k){guideOpen(k==="mb"?"mbti":k,k)}
 function guideStart(){const k=GVK;guideClose();if(k)hubStart(k)}
 function guideClose(){GVK="";const v=document.getElementById("guideView");v.classList.add("hidden");document.getElementById("guideFrame").srcdoc="";document.body.style.overflow=""}
 
+document.addEventListener("visibilitychange",()=>{if(document.hidden)return;try{[CQ,IH,MB,TF,BB,RC,RO].forEach(R=>{if(R.num&&R.timer)R.tick()});if(typeof bal!=="undefined"&&bal.num)balTick();if(SER&&SER.role==="player"&&HUB.timer)hubTick()}catch(e){}});
 window.addEventListener("load",()=>{CQ.restore();IH.restore();MB.restore();TF.restore();BB.restore();RC.restore();RO.restore()});
 </script>
 <script>
@@ -1457,12 +1461,12 @@ function hubPlayRender(s){
  setHtml("hubPlayBody",h)}
 async function hubTick(){
  if(HUB.busy||!SER||SER.role!=="player")return;
- if(HUB.joined){HUB.skip=(HUB.skip||0)+1;if(HUB.skip%4)return}else HUB.skip=0;
+ if(HUB.joined){HUB.skip=(HUB.skip||0)+1;if(HUB.skip%2)return}else HUB.skip=0;
  HUB.busy=true;
  try{hubApply(await bapi("sc_state",{roomNumber:SER.code,userId}))}
  catch(e){if(/종료|만료|존재하지|참가자가 아닙/.test(e.message))hubKicked(e.message)}
  finally{HUB.busy=false}}
-function hubStartPoll(){hubStopPoll();HUB.timer=setInterval(hubTick,2500)}
+function hubStartPoll(){hubStopPoll();HUB.timer=setInterval(hubTick,1500)}
 function hubStopPoll(){if(HUB.timer){clearInterval(HUB.timer);HUB.timer=null}}
 function hubKicked(t){hubStopPoll();hubStopGames();SER=null;serSave();serUi();HUB.joined="";show("multi");alert(t||"통합 방이 종료되었습니다.")}
 async function hubLeave(){if(!confirm("통합 방에서 나갈까요?"))return;try{await bapi("sc_leave",{roomNumber:SER.code,userId})}catch(e){}hubStopPoll();hubStopGames();SER=null;serSave();serUi();HUB.joined="";show("multi")}
