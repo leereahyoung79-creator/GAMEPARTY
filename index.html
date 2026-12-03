@@ -402,7 +402,18 @@ function show(id){sbFill(id);if(/Host$/.test(id)&&document.querySelector("#"+id+
 function msg(id,t){document.getElementById(id).textContent=t}
 /* 버튼을 여러 번 눌러도 요청이 끝날 때까지 한 번만 실행 */
 async function once(btn,fn){if(btn.dataset.busy)return;btn.dataset.busy="1";btn.disabled=true;try{await fn()}finally{delete btn.dataset.busy;btn.disabled=false}}
-function api(action,params={},base,limit){return new Promise((resolve,reject)=>{const cb="cb_"+Date.now()+"_"+Math.random().toString(36).slice(2),s=document.createElement("script");let done=false;const tm=setTimeout(()=>{if(done)return;done=true;clean();reject(new Error("서버 응답 시간이 초과되었습니다."))},limit||15000);function clean(){clearTimeout(tm);try{delete window[cb]}catch(e){}s.remove()}window[cb]=d=>{if(done)return;done=true;clean();resolve(d)};const q=new URLSearchParams({action,callback:cb,...params});s.onerror=()=>{if(done)return;done=true;clean();reject(new Error("서버에 연결할 수 없습니다."))};s.src=(base||API_URL)+"?"+q;document.body.appendChild(s)})}
+function apiJsonp(action,params={},base,limit){return new Promise((resolve,reject)=>{const cb="cb_"+Date.now()+"_"+Math.random().toString(36).slice(2),s=document.createElement("script");let done=false;const tm=setTimeout(()=>{if(done)return;done=true;clean();reject(new Error("서버 응답 시간이 초과되었습니다."))},limit||15000);function clean(){clearTimeout(tm);try{delete window[cb]}catch(e){}s.remove()}window[cb]=d=>{if(done)return;done=true;clean();resolve(d)};const q=new URLSearchParams({action,callback:cb,...params});s.onerror=()=>{if(done)return;done=true;clean();reject(new Error("서버에 연결할 수 없습니다."))};s.src=(base||API_URL)+"?"+q;document.body.appendChild(s)})}
+/* 로그인된 구글 계정이 여러 개인 기기에서는 쿠키가 같이 가서 응답이 몇 초씩 느려집니다.
+ * fetch 에 credentials:"omit" 을 주면 쿠키 없이 요청하므로(시크릿 창처럼) 빠릅니다.
+ * 시작할 때 한 번 시험해 보고, 막히는 환경이면 예전 방식(JSONP)으로 계속 씁니다. */
+let FETCH_OK=null;
+async function fetchProbe(){try{const c=new AbortController(),t=setTimeout(()=>c.abort(),8000);const r=await fetch(API_URL+"?action=test",{credentials:"omit",redirect:"follow",signal:c.signal});clearTimeout(t);const d=await r.json();FETCH_OK=!!(d&&d.success)}catch(e){FETCH_OK=false}}
+function api(action,params={},base,limit){
+ if(FETCH_OK!==true)return apiJsonp(action,params,base,limit);
+ return new Promise((resolve,reject)=>{const c=new AbortController();let done=false;const tm=setTimeout(()=>{if(done)return;done=true;c.abort();reject(new Error("서버 응답 시간이 초과되었습니다."))},limit||15000);
+  const q=new URLSearchParams({action,...params});
+  fetch((base||API_URL)+"?"+q,{credentials:"omit",redirect:"follow",signal:c.signal}).then(r=>r.json()).then(d=>{if(done)return;done=true;clearTimeout(tm);resolve(d)}).catch(e=>{if(done)return;done=true;clearTimeout(tm);reject(new Error("서버에 연결할 수 없습니다."))})})}
+fetchProbe();
 function escapeHtml(v){return String(v??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#039;"}[m]))}
 
 /* 폴링: 대기실에서는 방 상태를, 게임 중에는 게임 상태를 확인 */
