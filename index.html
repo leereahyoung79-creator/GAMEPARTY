@@ -690,7 +690,7 @@ async function bapi(action,params){const t0=performance.now(),isS=/_state$/.test
 function balSaveRoom(){try{localStorage.setItem("GP_BAL_ROOM",JSON.stringify({num:bal.num,role:bal.role}))}catch(e){}}
 function balSaveAsked(){try{localStorage.setItem("GP_BAL_ASKED_"+bal.num,JSON.stringify(bal.asked))}catch(e){}}
 let balMs=0;
-function balStartPoll(){balStopPoll();balMs=bal.role==="host"?1500:(bal.phase==="ready"?1500:2500);balTimer=pollLoop(balTick,()=>balMs)}
+function balStartPoll(){balStopPoll();balMs=bal.role==="host"?1500:(bal.phase==="ready"?2000:3000);balTimer=pollLoop(balTick,()=>balMs)}
 /* 참가자는 사회자가 시작하기를 기다리는 동안(문제가 나온 뒤)만 더 자주 확인해요 */
 function balRate(ms){balMs=ms}
 function balStopPoll(){if(balTimer){balTimer.stop();balTimer=null}}
@@ -700,7 +700,7 @@ function balEnter(role,s){if(typeof xOthers==="function")xOthers("bal");balReset
 function balApply(s){const nr=s.q?(s.q.round||0):0,or=bal.q?(bal.q.round||0):0;
  if(nr!==or){bal.showDesc=false;bal.mOpen=true;bal.special=""}
  if(s.phase==="closed"&&bal.phase!=="closed")bal.mOpen=true;
- bal.role=s.role;bal.q=s.q||null;bal.phase=s.phase||"idle";if(bal.role==="player")balRate(bal.phase==="ready"?1500:2500);bal.endAt=s.phase==="open"?Date.now()+(s.remainingMs||0):0;bal.fired=false;
+ bal.role=s.role;bal.q=s.q||null;bal.phase=s.phase||"idle";if(bal.role==="player")balRate(bal.phase==="ready"?2000:3000);bal.endAt=s.phase==="open"?Date.now()+(s.remainingMs||0):0;bal.fired=false;
  bal.myScore=s.myScore;bal.myTeam=s.myTeam;bal.teamCount=s.teamCount;bal.firstSec=s.firstSec||60;bal.addSec=s.addSec||30;
  bal.myPick=s.myPick||"";bal.players=s.players||[];bal.a=s.a||[];bal.b=s.b||[];bal.none=s.none||[];bal.presenters=s.presenters||[];
  if(s.role==="host"&&s.q&&s.phase==="closed"&&bal.asked[s.q.id]!==2){bal.asked[s.q.id]=2;balSaveAsked()}
@@ -854,7 +854,7 @@ function mkRoom(k,cfg){
  R.closed=(t,silent)=>{R.stopPoll();R.num="";R.s=null;R.seq++;try{localStorage.removeItem("GP_"+K+"_ROOM")}catch(e){}if(serBack())return;show(k+"Menu");if(!silent)alert(t||"방이 종료되었습니다.")};
  R.tick=async()=>{if(R.busy||R.pending||!R.num)return;R.busy=true;const sq=R.seq,num=R.num;try{const s=await bapi(k+"_state",{roomNumber:num,userId});if(sq===R.seq&&num===R.num)R.apply(s)}catch(e){if(sq===R.seq&&/종료|만료|존재하지|참가자가 아닙/.test(e.message))R.closed(e.message)}finally{R.busy=false}};
  R.apply=s=>{const nr=s.q?(s.q.round||0):0,or=R.s&&R.s.q?(R.s.q.round||0):0;if(nr!==or){R.x.showDesc=false;R.x.special="";R.x.mOpen=true;R.x.sel=""}
-  R.role=s.role;R.s=s;R.endAt=s.phase==="open"?Date.now()+(s.remainingMs||0):0;R.openAt=s.phase==="open"&&s.leadMs>0?Date.now()+s.leadMs:0;R.leadDone=!R.openAt;R.fired=false;
+  R.role=s.role;R.s=s;{const live=s.phase==="ready"||s.phase==="open"||s.phase==="run";R.rate=s.role==="host"?(live?1500:2500):(live?2000:3000)}R.endAt=s.phase==="open"?Date.now()+(s.remainingMs||0):0;R.openAt=s.phase==="open"&&s.leadMs>0?Date.now()+s.leadMs:0;R.leadDone=!R.openAt;R.fired=false;
   if(s.role==="host"&&s.q){const done=cfg.doneAt(s);if(done&&R.x.asked[s.q.id]!==2){R.x.asked[s.q.id]=2;R.saveAsked()}}
   cfg.render(R);R.clock()};
  R.enter=(role,s)=>{xOthers(k);R.s=null;R.role=role;R.num=s.num;R.seq++;let a={};try{a=JSON.parse(localStorage.getItem("GP_"+K+"_ASKED_"+R.num)||"{}")}catch(e){}
