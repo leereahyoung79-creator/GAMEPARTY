@@ -837,7 +837,7 @@ function teamRename(t){
   try{await bapi("sc_teamname",{roomNumber:SER.code,userId,team:Number(m.dataset.t),name:v});m.classList.add("hidden");m.style.display="";tnRepaint()}
   catch(e){m.querySelector("#tnMsg").textContent=e.message}finally{sv.disabled=false}}}
 function xFmtT(left){return `⏱ ${Math.floor(left/60)}:${String(left%60).padStart(2,"0")}`}
-function xOthers(k){["bal","cq","ih","mb","tf","bb","rc","ro"].forEach(g=>{if(g!==k){try{localStorage.removeItem("GP_"+g.toUpperCase()+"_ROOM")}catch(e){}}});if(k!=="bal"&&typeof balStopPoll==="function")balStopPoll();if(k!=="cq")CQ.stopPoll();if(k!=="ih")IH.stopPoll();if(k!=="mb")MB.stopPoll();if(k!=="tf")TF.stopPoll();if(k!=="bb")BB.stopPoll();if(k!=="rc")RC.stopPoll();if(k!=="ro")RO.stopPoll()}
+function xOthers(k){try{stopPoll();inGame=false}catch(e){}["bal","cq","ih","mb","tf","bb","rc","ro"].forEach(g=>{if(g!==k){try{localStorage.removeItem("GP_"+g.toUpperCase()+"_ROOM")}catch(e){}}});if(k!=="bal"&&typeof balStopPoll==="function")balStopPoll();if(k!=="cq")CQ.stopPoll();if(k!=="ih")IH.stopPoll();if(k!=="mb")MB.stopPoll();if(k!=="tf")TF.stopPoll();if(k!=="bb")BB.stopPoll();if(k!=="rc")RC.stopPoll();if(k!=="ro")RO.stopPoll()}
 function roomNoShow(num){const h=SERH()&&SER.mode==="A";return {label:h?"통합 방 번호":"방 번호",num:h?SER.code:num}}
 function xRoomInfo(num,names){const r=roomNoShow(num);return `<div class="room-label">${r.label}</div><div class="room-number" style="margin:8px">${escapeHtml(r.num)}</div><div class="player-count">참가자 ${names.length}명 (사회자 제외)</div><div class="small">${names.length?names.map(escapeHtml).join(", "):"참가자가 들어오길 기다리고 있어요."}</div>`}
 function xMentHtml(R,start,end){const sp=R.x.special;if(!sp)return "";const body=sp==="start"?start:end;return `<div class="bms"><button class="bmh" onclick="${R.k.toUpperCase()}.toggleMent()" aria-expanded="${R.x.mOpen}"><span>💬 사회자 멘트</span><span>${R.x.mOpen?"접기 ▲":"펼치기 ▼"}</span></button>${R.x.mOpen?`<div class="bmb"><p class="blb">${sp==="start"?"시작 멘트":"마무리 멘트"}</p>${escapeHtml(body)}</div>`:""}</div>`}
@@ -1447,7 +1447,7 @@ async function hubJoin(){
  try{const s=await bapi("sc_join",{roomNumber:n,playerName:name,userId});try{localStorage.setItem("GAME_PARTY_NAME",name)}catch(e){}
   SER={mode:"A",code:s.num,role:"player",name};serSave();serUi();HUB.joined="";show("hubPlay");hubApply(s);hubStartPoll()}catch(e){msg("hubJoinMsg",e.message)}}
 function scLine(s){if(s.myScore===undefined||!(SER&&SER.role==="player"))return"";const tl=myTeamTag(s);return `<div class="small" style="margin-bottom:6px">내 점수 <b>${s.myScore}점</b>${tl}</div>`}
-function hubStopGames(){if(typeof balStopPoll==="function")balStopPoll();bal.num="";CQ.stopPoll();CQ.num="";IH.stopPoll();IH.num="";MB.stopPoll();MB.num="";TF.stopPoll();TF.num="";BB.stopPoll();BB.num="";RC.stopPoll();RC.num="";RO.stopPoll();RO.num="";["BAL","RC","RO","CQ","IH","MB","TF","BB"].forEach(g=>{try{localStorage.removeItem("GP_"+g+"_ROOM")}catch(e){}})}
+function hubStopGames(){try{stopPoll();inGame=false}catch(e){}if(typeof balStopPoll==="function")balStopPoll();bal.num="";CQ.stopPoll();CQ.num="";IH.stopPoll();IH.num="";MB.stopPoll();MB.num="";TF.stopPoll();TF.num="";BB.stopPoll();BB.num="";RC.stopPoll();RC.num="";RO.stopPoll();RO.num="";["BAL","RC","RO","CQ","IH","MB","TF","BB"].forEach(g=>{try{localStorage.removeItem("GP_"+g+"_ROOM")}catch(e){}})}
 async function hubApply(s){
  HUB.s=s;
  const g=s.game;
