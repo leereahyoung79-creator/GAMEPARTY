@@ -244,7 +244,8 @@ body.hubp .pleave{display:none!important}
 <div class="container">
 <section id="home"><div class="logo">🎮 GAME PARTY</div><div class="card"><h2>플레이 방식 선택</h2><button onclick="show('single')">📱 한 기기로 플레이</button><button onclick="show('multi')">🌐 여러 기기로 플레이</button></div></section>
 
-<section id="single" class="hidden"><div class="card"><h2>📱 한 기기로 플레이</h2><div class="game-choice clickable" onclick="openSoloSetup()"><div class="game-icon">🎭</div><div><div class="game-name">LIAR</div></div><div class="arrow">›</div></div><button class="gray" onclick="show('home')">뒤로가기</button></div></section>
+<section id="single" class="hidden"><div class="card"><h2>📱 한 기기로 플레이</h2><div class="game-choice clickable" onclick="openSoloSetup()"><div class="game-icon">🎭</div><div><div class="game-name">LIAR</div></div><div class="arrow">›</div></div>
+<div class="game-choice clickable" onclick="show('multi');mmGo(0)"><div class="game-icon">🖥️</div><div><div class="game-name">팀전 · 진행자 폰 + 화면 기기</div><div class="small" style="margin:2px 0 0">밸런스·암송·초성·폭탄 등을 팀끼리 하고, 점수는 진행자가 팀별 −10/＋10으로 줘요. (진행자 기기로 방을 만들고, 화면 기기는 참가자로 입장)</div></div><div class="arrow">›</div></div><button class="gray" onclick="show('home')">뒤로가기</button></div></section>
 
 <section id="multi" class="hidden"><div class="card"><h2>🌐 여러 기기로 플레이</h2><div class="mmt"><button class="on" onclick="mmGo(0)">🏆 이어서 하기</button><button onclick="mmGo(1)">🎮 게임 하나만</button></div><div class="mmw"><button id="mmL" class="mmar" aria-label="이전" onclick="mmGo(0)">‹</button><button id="mmR" class="mmar" aria-label="다음" onclick="mmGo(1)">›</button><div class="mbpager" id="mmPager" onscroll="mmScroll(this)"><div class="mbpg"><div class="small" style="margin:0 0 12px;text-align:center">점수와 팀이 게임마다 이어져요.<br>사회자가 게임을 고르면 모두의 폰이 자동으로 넘어가요.</div><div class="game-choice clickable" onclick="once(this,hubCreate)"><div><div class="game-name">통합 방 만들기</div></div><div class="arrow">›</div></div><div class="game-choice clickable" onclick="show('hubJoin')"><div><div class="game-name">통합 방 참가</div></div><div class="arrow">›</div></div><div id="modeMsg" class="message error"></div></div><div class="mbpg" id="gameList"><div class="game-choice clickable" onclick="show('balMenu')"><div><div class="game-name">밸런스 게임<span class="tg2 t개인전">개인전</span><span class="ptb">점수 없음</span></div></div><div class="arrow">›</div></div><div class="game-choice clickable" onclick="show('ihMenu')"><div><div class="game-name">이심전심<span class="tg2 t개인전">개인전</span><span class="ptb">+10</span></div></div><div class="arrow">›</div></div><div class="game-choice clickable" onclick="show('rcMenu')"><div><div class="game-name">암송 단어 찾기<span class="tg2 t개인전">개인전</span><span class="ptb">+10</span></div></div><div class="arrow">›</div></div><div class="game-choice clickable" onclick="show('mbMenu')"><div><div class="game-name">MBTI<span class="tg2 t개인전">개인전</span><span class="ptb">점수 없음</span></div></div><div class="arrow">›</div></div><div class="game-choice clickable" onclick="show('roMenu')"><div><div class="game-name">암송 순서 맞추기<span class="tg2 t팀전">팀전</span><span class="ptb">1등 팀 +20</span></div></div><div class="arrow">›</div></div><div class="game-choice clickable" onclick="show('cqMenu')"><div><div class="game-name">초성 퀴즈<span class="tg2 t팀전">팀전</span><span class="ptb">+10</span></div></div><div class="arrow">›</div></div><div class="game-choice clickable" onclick="show('tfMenu')"><div><div class="game-name">진실과 거짓<span class="tg2 t팀전">팀전</span><span class="ptb">+5 · +10</span></div></div><div class="arrow">›</div></div><div class="game-choice clickable" onclick="show('multiLiar')"><div><div class="game-name">LIAR<span class="tg2 t개인전">개인전</span><span class="ptb">점수 없음</span></div></div><div class="arrow">›</div></div><div class="game-choice clickable" onclick="show('bbMenu')"><div><div class="game-name">폭탄 돌리기<span class="tg2 t개인전">개인전</span><span class="ptb">걸린 사람 -10</span></div></div><div class="arrow">›</div></div></div></div></div><button class="gray" onclick="show('home')">뒤로가기</button></div></section>
 
@@ -708,7 +709,7 @@ function balStopPoll(){if(balTimer){balTimer.stop();balTimer=null}}
 function balClosed(t,silent){balStopPoll();bal.num="";bal.seq++;try{localStorage.removeItem("GP_BAL_ROOM")}catch(e){}if(serBack())return;show("balMenu");if(!silent)alert(t||"방이 종료되었습니다.")}
 async function balTick(){if(bal.busy||bal.pending||!bal.num)return;bal.busy=true;const sq=bal.seq,num=bal.num;try{const s=await bapi("bal_state",{roomNumber:num,userId});if(sq===bal.seq&&num===bal.num)balApply(s)}catch(e){if(sq===bal.seq&&/종료|만료|존재하지|참가자가 아닙/.test(e.message))balClosed(e.message)}finally{bal.busy=false}}
 function balEnter(role,s){if(typeof xOthers==="function")xOthers("bal");balReset();bal.role=role;bal.num=s.num;try{bal.asked=JSON.parse(localStorage.getItem("GP_BAL_ASKED_"+bal.num)||"{}")}catch(e){bal.asked={}}balSaveRoom();show(role==="host"?"balHost":"balPlay");balApply(s);balStartPoll()}
-function balApply(s){const nr=s.q?(s.q.round||0):0,or=bal.q?(bal.q.round||0):0;
+function balApply(s){boardShow(s);const nr=s.q?(s.q.round||0):0,or=bal.q?(bal.q.round||0):0;
  if(nr!==or){bal.showDesc=false;bal.mOpen=true;bal.special=""}
  if(s.phase==="closed"&&bal.phase!=="closed")bal.mOpen=true;
  bal.role=s.role;bal.q=s.q||null;bal.phase=s.phase||"idle";if(bal.role==="player")balRate(bal.phase==="ready"?2000:3000);bal.endAt=s.phase==="open"?Date.now()+(s.remainingMs||0):0;bal.fired=false;
@@ -826,6 +827,16 @@ const IH_MENT_END="이심전심은 여기까지예요! 서로 얼마나 통하�
 
 const TEAM_ICON=["⚪","🔴","🔵","🟢","🟡","🟣","🟠","🟤","⚫","🔺","🔷"];
 let TN={},TN_MAX=8;
+/* 사회자가 「팀 점수 공개」를 누르면 참가자·화면 기기 위에 팀 점수판이 뜹니다. 탭하면 이 기기에서만 닫혀요. */
+let BOARD_HID=0,BOARD_HTML="",SCB_LAST_BOARD_AT=0;
+function boardShow(s){let e=document.getElementById("boardOv");
+ const on=!!(s&&s.role==="player"&&s.board&&s.board.on&&s.teamCount>=2&&s.teamScores&&s.teamScores.length)&&BOARD_HID!==s.board.at;
+ if(!on){if(e)e.remove();BOARD_HTML="";return}
+ const rows=s.teamScores.map((v,i)=>({t:i+1,v})).sort((a,b)=>b.v-a.v||a.t-b.t);
+ const html=`<div style="font-size:30px;font-weight:900;margin-bottom:16px">🏆 팀 점수</div>`+rows.map((r,i)=>`<div style="display:flex;justify-content:space-between;align-items:center;gap:16px;width:min(560px,90vw);padding:12px 18px;margin:7px 0;border:3px solid #000;border-radius:16px;background:${i===0?"#ffe600":"#fff"};font-size:28px;font-weight:900"><span>${i+1}위 ${tmL(r.t)}</span><span>${r.v}점</span></div>`).join("")+`<div style="margin-top:14px;font-size:14px;opacity:.7">화면을 누르면 닫혀요</div>`;
+ if(!e){e=document.createElement("div");e.id="boardOv";e.style.cssText="position:fixed;inset:0;z-index:80;background:#fffbe6;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;overflow:auto;padding:20px";e.onclick=()=>{BOARD_HID=SCB_LAST_BOARD_AT;boardShow(null)};document.body.appendChild(e)}
+ SCB_LAST_BOARD_AT=s.board.at;
+ if(BOARD_HTML!==html){e.innerHTML=html;BOARD_HTML=html}}
 function tmN(t){return escapeHtml(TN[t]||(t+"팀"))}
 function tmL(t){return `${TEAM_ICON[t]||"⚪"} ${tmN(t)}`}
 function myTeamTag(s){if(!(s.teamCount>=2))return"";const t=s.myTeam;const bt=t>=1&&SER&&SER.mode==="A"&&SER.role==="player"?` <button class="mini tnb" onclick="teamRename(${t})">✏️ 팀 이름</button>`:"";return ` · ${t?tmL(t):"⚪ 팀 배정 전"}${bt}`}
@@ -864,7 +875,7 @@ function mkRoom(k,cfg){
  R.saveAsked=()=>{try{localStorage.setItem("GP_"+K+"_ASKED_"+R.num,JSON.stringify(R.x.asked))}catch(e){}};
  R.closed=(t,silent)=>{R.stopPoll();R.num="";R.s=null;R.seq++;try{localStorage.removeItem("GP_"+K+"_ROOM")}catch(e){}if(serBack())return;show(k+"Menu");if(!silent)alert(t||"방이 종료되었습니다.")};
  R.tick=async()=>{if(R.busy||R.pending||!R.num)return;R.busy=true;const sq=R.seq,num=R.num;try{const s=await bapi(k+"_state",{roomNumber:num,userId});if(sq===R.seq&&num===R.num)R.apply(s)}catch(e){if(sq===R.seq&&/종료|만료|존재하지|참가자가 아닙/.test(e.message))R.closed(e.message)}finally{R.busy=false}};
- R.apply=s=>{const nr=s.q?(s.q.round||0):0,or=R.s&&R.s.q?(R.s.q.round||0):0;if(nr!==or){R.x.showDesc=false;R.x.special="";R.x.mOpen=true;R.x.sel=""}
+ R.apply=s=>{boardShow(s);const nr=s.q?(s.q.round||0):0,or=R.s&&R.s.q?(R.s.q.round||0):0;if(nr!==or){R.x.showDesc=false;R.x.special="";R.x.mOpen=true;R.x.sel=""}
   R.role=s.role;R.s=s;{const live=s.phase==="ready"||s.phase==="open"||s.phase==="run";R.rate=s.role==="host"?(live?1500:2500):(live?2000:3000)}R.endAt=s.phase==="open"?Date.now()+(s.remainingMs||0):0;R.openAt=s.phase==="open"&&s.leadMs>0?Date.now()+s.leadMs:0;R.leadDone=!R.openAt;R.fired=false;
   if(s.role==="host"&&s.q){const done=cfg.doneAt(s);if(done&&R.x.asked[s.q.id]!==2){R.x.asked[s.q.id]=2;R.saveAsked()}}
   cfg.render(R);R.clock()};
@@ -940,8 +951,8 @@ function cqPlayRender(R){
  else{const my=s.myStatus;
   h+=`<div class="small" style="margin-bottom:4px">${q.round}번째 문제</div><div class="cqcho">${escapeHtml(q.cho)}</div>`;
   if(ph==="done"){h+=`<div class="bpres" style="text-align:center"><div class="blb" style="color:#000">정답</div><div style="font-size:30px;font-weight:900">${escapeHtml(q.ans)}</div><div style="margin-top:6px;font-weight:800">${s.winnerName?`🎉 ${escapeHtml(s.winnerName)}님 정답!${s.myGain?`<br><span style="font-size:22px">+${s.myGain}점</span>`:""}${s.winnerTeam?`<br><span class="small">${tmL(s.winnerTeam)} 전원 +${s.point}점</span>`:""}`:"😅 아무도 못 맞혔어요"}</div></div>`;m="다음 문제를 기다려 주세요."}
-  else{const lead=ph==="open"&&R.openAt>Date.now(),can=ph==="open"&&!tm&&!my&&!lead;
-   h+=`<button id="cqPressBtn" class="cqpress" ${can?"":"disabled"} onclick="cqPress()">${lead?"⏳ "+Math.ceil((R.openAt-Date.now())/1000):my==="current"?"🎤 지금 답하세요!":my==="wrong"?"❌ 아쉬워요":my==="waiting"?"⏳ 순서를 기다려요":ph==="ready"?"곧 시작해요":tm?"⌛ 시간 종료":"✋ 정답!"}</button>`;
+  else{const scr=!!(s.name&&s.name.indexOf("화면")===0),lead=ph==="open"&&R.openAt>Date.now(),can=ph==="open"&&!tm&&(!my||(scr&&my==="wrong"))&&!lead;
+   h+=`<button id="cqPressBtn" class="cqpress" ${can?"":"disabled"} onclick="cqPress()">${lead?"⏳ "+Math.ceil((R.openAt-Date.now())/1000):my==="current"?"🎤 지금 답하세요!":my==="wrong"?(scr?"✋ 정답!":"❌ 아쉬워요"):my==="waiting"?"⏳ 순서를 기다려요":ph==="ready"?"곧 시작해요":tm?"⌛ 시간 종료":"✋ 정답!"}</button>`;
    m=ph==="ready"?"사회자가 시작하면 누를 수 있어요.":lead?"곧 열려요! 모두 같은 순간에 시작해요.":my==="current"?"큰 소리로 정답을 말하세요!":s.currentName?`🎤 ${s.currentName}님이 답하는 중이에요.`:my==="wrong"?"틀렸어요. 다른 분의 차례를 지켜봐요.":tm?"시간이 끝났어요.":"정답이 떠오르면 빨리 누르세요!"}}
  if(s.teamCount>=2)h+=`<div class="names" style="margin-top:14px;text-align:center">${s.teamScores.map((v,i)=>`${tmL(i+1)} ${v}점`).join(" · ")}</div>`;
  if(s.ranking&&s.ranking.length&&s.ranking[0].score>0)h+=`<div class="names" style="margin-top:8px;text-align:center">🏅 ${s.ranking.filter(r=>r.score>0).map(r=>`${escapeHtml(r.name)} ${r.score}`).join(" · ")}</div>`;
@@ -1245,11 +1256,11 @@ function rcPlayRender(R){
     h+=`<div class="my-role" style="font-size:24px;margin:10px 0 4px">${head}</div>`+(s.myGain?`<div class="small" style="text-align:center"><b>+${s.myGain}점</b></div>`:"");
     h+=`<div class="rcwrap">${w.map((t,i)=>`<span class="rcw lock${i===s.bad?" bad":i===s.myPick?" sel":""}">${escapeHtml(t)}</span>`).join("")}</div>`;
     h+=`<div class="bpres" style="text-align:center">바뀐 단어: <b>${escapeHtml(w[s.bad]||"")}</b><br>원래 말씀: <b>${escapeHtml(s.orig)}</b></div>`+"";m=""}
-   else{const can=ph==="open"&&s.myPick<0&&!tm;
+   else{const scr=!!(s.name&&s.name.indexOf("화면")===0),can=ph==="open"&&(s.myPick<0||scr)&&!tm;
     h+=`<div class="small" style="text-align:center;margin-top:8px">한 단어가 바뀌었어요. 틀린 단어를 누르세요!</div><div class="rcwrap">${w.map((t,i)=>`<button class="rcw${i===s.myPick?" sel":""}${can?"":" lock"}"${can?` onclick="rcPick(${i})"`:""}>${escapeHtml(t)}</button>`).join("")}</div>`;
-    m=ph==="closed"||tm?(s.myPick>=0?`'${w[s.myPick]}'를 골랐어요. 사회자가 정답을 공개할 때까지 기다려요.`:"시간이 끝났어요. 사회자가 정답을 공개할 때까지 기다려요."):s.myPick>=0?`'${w[s.myPick]}'를 골랐어요! (${s.pickedCount}/${s.total}명 선택)`:"틀린 단어를 눌러 주세요. 한 번만 누를 수 있어요!"}}}
+    m=ph==="closed"||tm?(s.myPick>=0?`'${w[s.myPick]}'를 골랐어요. 사회자가 정답을 공개할 때까지 기다려요.`:"시간이 끝났어요. 사회자가 정답을 공개할 때까지 기다려요."):s.myPick>=0?`'${w[s.myPick]}'를 골랐어요! (${s.pickedCount}/${s.total}명 선택)`:(scr?"팀 대표가 틀린 단어를 눌러 주세요. 다시 누르면 바뀌어요.":"틀린 단어를 눌러 주세요. 한 번만 누를 수 있어요!")}}}
  msg("rcPlayMsg",m);setHtml("rcPlayBody",h)}
-async function rcPick(i){const R=RC,s=R.s;if(!s.q||s.phase!=="open"||s.myPick>=0||R.pending||R.endAt-Date.now()<=0)return;await R.act("pick",{idx:i,round:s.q.round},"rcPlayMsg")}
+async function rcPick(i){const R=RC,s=R.s;const scr=!!(s.name&&s.name.indexOf("화면")===0);if(!s.q||s.phase!=="open"||(s.myPick>=0&&!scr)||R.pending||R.endAt-Date.now()<=0)return;await R.act("pick",{idx:i,round:s.q.round},"rcPlayMsg")}
 
 /* ---------------- 암송 순서 맞추기 ---------------- */
 const RO_CATS=["짧은 구절","보통","긴 구절","전체"];
@@ -1425,7 +1436,7 @@ function scbHtml(s){
  const n=s.teamCount;if(n>=2&&!SCB.touched)SCB.pickN=n;const pn=SCB.pickN;
  let h=`<div class="title2" style="margin-top:0">🏆 점수 · 팀 (모든 게임 합산)</div><div class="bchips">${[2,3,4,5,6,7,8,9,10].map(t=>`<div class="bchip${t===pn?" on":""}" onclick="SCB.pickN=${t};SCB.touched=true;scbPaint()">${t}팀</div>`).join("")}</div>
 <div style="display:flex;gap:8px"><button onclick="scbAct('teams',{n:SCB.pickN,mode:'random'})">🎲 랜덤 배정</button><button class="gray" onclick="scbAct('teams',{n:SCB.pickN,mode:'manual'})">✋ 직접 지정</button></div>${n?'<button class="gray" onclick="scbAct(\'teams\',{n:0,mode:\'manual\'})">팀 없애기</button>':""}`;
- if(n>=2)h+=`<div style="margin-top:8px">${s.teamScores.map((v,i)=>`<div class="info-row" style="margin-bottom:6px;font-size:18px;font-weight:800"><span style="cursor:pointer" onclick="teamRename(${i+1})">${tmL(i+1)} ✏️</span><span>${v}점</span></div>`).join("")}</div>`;
+ if(n>=2)h+=`<div style="margin-top:8px"><button class="${s.board?"gray":""}" style="margin-bottom:8px" onclick="scbAct('board',{on:${s.board?0:1}})">${s.board?"📢 팀 점수 공개 닫기":"📢 팀 점수 모두에게 공개"}</button>${s.teamScores.map((v,i)=>`<div class="info-row" style="margin-bottom:6px;font-size:18px;font-weight:800"><span style="cursor:pointer" onclick="teamRename(${i+1})">${tmL(i+1)} ✏️</span><span style="display:flex;align-items:center;gap:6px"><button class="mini" style="min-width:44px" onclick="scbAct('teamadjust',{team:${i+1},delta:-10})">−10</button><span style="min-width:60px;text-align:center">${v}점</span><button class="mini" style="min-width:44px" onclick="scbAct('teamadjust',{team:${i+1},delta:10})">＋10</button></span></div>`).join("")}</div>`;
  h+=`<div class="title2">참가자 점수${n>=2?" (팀 표시를 누르면 팀이 바뀌어요)":""}</div>`;
  const ps=s.players.slice().sort((a,b)=>b.score-a.score);
  h+=tierHtml(ps,p=>`<div class="player" style="gap:6px"><span style="display:flex;align-items:center;gap:8px;min-width:0">${n>=2?`<button class="mini" style="min-width:48px;font-size:16px" onclick="scbAct('setteam',{pid:'${escapeHtml(p.id)}',team:${(p.team+1)%(n+1)}})">${TEAM_ICON[p.team]}</button>`:""}<b>${escapeHtml(p.name)}</b></span><span style="display:flex;align-items:center;gap:6px"><button class="mini" style="min-width:40px" onclick="scbAct('adjust',{pid:'${escapeHtml(p.id)}',delta:-10})">−</button><b style="min-width:52px;text-align:center;font-size:18px">${p.score}점</b><button class="mini" style="min-width:40px" onclick="scbAct('adjust',{pid:'${escapeHtml(p.id)}',delta:10})">＋</button></span></div>`,'<div class="small">아직 참가자가 없어요.</div>');
@@ -1459,7 +1470,7 @@ async function hubJoin(){
   SER={mode:"A",code:s.num,role:"player",name};serSave();serUi();HUB.joined="";show("hubPlay");hubApply(s);hubStartPoll()}catch(e){msg("hubJoinMsg",e.message)}}
 function scLine(s){if(s.myScore===undefined||!(SER&&SER.role==="player"))return"";const tl=myTeamTag(s);return `<div class="small" style="margin-bottom:6px">내 점수 <b>${s.myScore}점</b>${tl}</div>`}
 function hubStopGames(){try{stopPoll();inGame=false}catch(e){}if(typeof balStopPoll==="function")balStopPoll();bal.num="";CQ.stopPoll();CQ.num="";IH.stopPoll();IH.num="";MB.stopPoll();MB.num="";TF.stopPoll();TF.num="";BB.stopPoll();BB.num="";RC.stopPoll();RC.num="";RO.stopPoll();RO.num="";["BAL","RC","RO","CQ","IH","MB","TF","BB"].forEach(g=>{try{localStorage.removeItem("GP_"+g+"_ROOM")}catch(e){}})}
-async function hubApply(s){
+async function hubApply(s){boardShow(s);
  HUB.s=s;
  const g=s.game;
  if(g){const key=g.k+":"+g.num;
