@@ -1285,7 +1285,7 @@ const RO_MENT_END="암송 순서 맞추기는 여기까지예요! 말씀의 순�
 const ROW=v=>v.w.map((t,i)=>i===v.b?v.o:t);
 const RO=mkRoom("ro",{doneAt:s=>s.phase==="revealed",render:R=>R.role==="host"?roHostRender(R):roPlayRender(R)});
 RO.render=()=>RO.s&&(RO.role==="host"?roHostRender(RO):roPlayRender(RO));
-function roTm(t){return tmL(t)}
+function roTm(t){return t===99?"🖥️ 화면":tmL(t)}
 function roSec(ms){return (ms/1000).toFixed(1)+"초"}
 function roHostRender(R){
  const s=R.s,x=R.x,q=s.q,ph=s.phase;
@@ -1302,6 +1302,7 @@ function roHostRender(R){
   if(!s.series&&ph!=="revealed")h+=`<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">${[2,3,4,5,6,7,8,9,10].map(n=>`<button class="gray" style="flex:0 0 auto;width:auto;padding:10px 14px" onclick="RO.act('teams',{n:${n}},'roHostMsg')">🎲 ${n}팀</button>`).join("")}</div>`;
   h+=`<div style="display:flex;gap:8px;margin-top:10px"><button onclick="RO.act('start',{},'roHostMsg')"${ph==="ready"?"":" disabled"}>▶ START</button><button class="red" onclick="RO.act('stop',{},'roHostMsg')"${ph==="open"?"":" disabled"}>⏹ STOP</button></div>`;
   if(ph!=="ready")h+=`<button class="gray" style="margin-top:8px" onclick="RO.act('resetq',{},'roHostMsg')">🔄 초기화 · 다른 사람이 다시 맞추기</button>`;
+  if(ph==="open")h+=`<button class="gray" style="margin-top:8px" onclick="RO.act('hostundo',{},'roHostMsg')">↩ 되돌리기 · 마지막 어절 빼기</button>`;
   if(ph==="closed"||ph==="revealed"){
    h+=`<div class="title2">완성 순위</div>`+(s.ranking.length?s.ranking.map(r=>`<div class="info-row" style="margin-bottom:4px"><span>${r.rank}등 ${roTm(r.team)}</span><b>${roSec(r.ms)}</b></div>`).join(""):'<div class="small">맞게 완성한 팀이 없어요.</div>');
    if(ph==="revealed"&&s.series&&s.ranking.length)h+=`<div class="bpres" style="text-align:center"><b>🏆 ${s.ranking.slice(0,s.points.length).map((r,i)=>`${roTm(r.team)} 전원 +${s.points[i]}점`).join(" · ")}</b></div>`;
@@ -1330,7 +1331,7 @@ function roPlayRender(R){
    if(s.ranking.length)h+=`<div class="title2">완성 순위</div>`+s.ranking.map(r=>`<div class="info-row" style="margin-bottom:4px"><span>${r.rank}등 ${roTm(r.team)}</span><b>${roSec(r.ms)}</b></div>`).join("");m=""}
   else{const chips=s.chips||[],used=roSeqView(s),rep=s.team>0&&ph==="open"&&!s.teamDone;
    h+=`<div class="small" style="text-align:center;margin-top:6px">${s.team>0?"우리 팀이 놓은 순서":"팀 배정 전이라 구경만 해요"}</div><div class="rosq">${used.length?used.map((c,i)=>`<span class="rcw lock"><b>${i+1}</b>${escapeHtml(chips[c]?chips[c].w:"")}</span>`).join(""):'<span class="small">아직 놓은 말씀이 없어요</span>'}</div>`;
-   if(rep)h+=`<div style="display:flex;gap:8px"><button class="gray" onclick="roUndo()">↩ 되돌리기</button><button class="gray" onclick="roUndo(1)">⟲ 처음부터</button></div>`;
+   if(rep)h+=`<div style="display:flex;gap:8px"><button class="gray" onclick="roUndo()">↩ 되돌리기</button><button class="gray" onclick="if(confirm('놓은 순서를 모두 지울까요?'))roUndo(1)">🔄 초기화</button></div>`;
    h+=`<div class="small" style="text-align:center;margin-top:8px">${rep?"아래 어절을 말씀 순서대로 눌러요 (팀원 누구나 누를 수 있어요)":"섞인 어절이에요"}</div><div class="rcwrap">${chips.filter(c=>used.indexOf(c.id)<0).map(c=>`<button class="rcw${rep?"":" lock"}"${rep?` onclick="roAdd(${c.id})"`:""}>${escapeHtml(c.w)}</button>`).join("")}</div>`;
    m=ph==="closed"?(s.teamDone?`🎉 우리 팀은 ${s.myRank}등으로 완성했어요!`:"마감되었어요. 사회자가 정답을 공개할 때까지 기다려요."):s.teamDone?`🎉 완성! ${s.myRank}등 (${roSec(s.myMs)}) · 다른 팀을 기다려요.`:s.full?"❌ 순서가 달라요. 되돌려서 다시 맞춰 보세요!":s.team<=0?"사회자가 팀을 정하면 참여할 수 있어요.":"팀원과 의논하며 순서대로 눌러 보세요! 팀원이 놓은 것도 같이 보여요."}}
  msg("roPlayMsg",m);setHtml("roPlayBody",h)}
